@@ -4,7 +4,7 @@ icon: lucide/globe
 
 # DNS & Subdomains
 
-eepy.page uses PowerDNS as the public authoritative nameserver, driven by our Python backend and MongoDB. This guide explains how domains, record types, TLDs, and subdomain hierarchies work across the API. Understanding internals allows you to understand how the service as a whole works.
+eepy.page uses PowerDNS as the public authoritative nameserver, driven by our Python backend and PostgreSQL. This guide explains how domains, record types, TLDs, and subdomain hierarchies work across the API. Understanding internals allows you to understand how the service as a whole works.
 
 ---
 
