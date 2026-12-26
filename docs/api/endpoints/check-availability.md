@@ -21,7 +21,7 @@ Checks whether a domain name is available for registration.
 
 | Parameter | Type   | Required | Description                                                       |
 | :-------- | :----- | :------- | :---------------------------------------------------------------- |
-| `name`    | string | **Yes**  | Fully qualified domain name to check (e.g. `coolsite.eepy.page`). |
+| `name`    | string | **Yes**  | Fully qualified domain name to check (e.g. `example.eepy.page`). |
 
 ---
 
@@ -30,7 +30,7 @@ Checks whether a domain name is available for registration.
 === "curl"
 
     ```bash
-    curl -X GET "https://api.eepy.page/api/domain/available?name=coolsite.eepy.page"
+    curl -X GET "https://api.eepy.page/api/domain/available?name=example.eepy.page"
     ```
 
 === "Python"
@@ -38,7 +38,7 @@ Checks whether a domain name is available for registration.
     ```python
     import requests
 
-    params = {"name": "coolsite.eepy.page"}
+    params = {"name": "example.eepy.page"}
     resp = requests.get("https://api.eepy.page/api/domain/available", params=params)
 
     if resp.status_code == 200:
@@ -50,7 +50,7 @@ Checks whether a domain name is available for registration.
 === "JavaScript"
 
     ```javascript
-    const resp = await fetch("https://api.eepy.page/api/domain/available?name=coolsite.eepy.page");
+    const resp = await fetch("https://api.eepy.page/api/domain/available?name=example.eepy.page");
     if (resp.status_code === 200) {
       console.log("Domain is available!");
     } else {
@@ -72,10 +72,14 @@ null
 
 ### 409 Conflict
 
-Returned when the domain is already registered or reserved.
+Returned when the domain is already registered or reserved (`DOMAIN_UNAVAILABLE`).
 
 ```json
 {
-  "detail": "Domain coolsite.eepy.page is not available"
+  "error": "DOMAIN_UNAVAILABLE",
+  "message": "Domain example.eepy.page is not available.",
+  "params": {
+    "domain": "example.eepy.page"
+  }
 }
 ```

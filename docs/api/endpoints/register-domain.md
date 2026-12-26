@@ -22,12 +22,12 @@ Registers a new domain or creates a DNS record under your account.
 
 | Field    | Type             | Required | Description                                                                                                                         |
 | :------- | :--------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| `domain` | string           | **Yes**  | Fully qualified domain name to register (e.g. `homelab.eepy.page`).                                                                 |
+| `domain` | string           | **Yes**  | Fully qualified domain name to register (e.g. `example.eepy.page`).                                                                 |
 | `type`   | string           | **Yes**  | DNS record type: `"A"`, `"AAAA"`, `"CNAME"`, or `"TXT"`.                                                                            |
 | `values` | array of strings | **Yes**  | Record target value(s). For `A`, IPv4 addresses; for `AAAA`, IPv6 addresses; for `CNAME`, valid hostnames; for `TXT`, text strings. |
 
 !!! note
-    Hierarchy requirements: To register a multi-level subdomain like `dev.server.eepy.page`, your account must already own the parent domain `server.eepy.page`.
+    Hierarchy requirements: To register a multi-level subdomain like `dev.example.eepy.page`, your account must already own the parent domain `example.eepy.page`.
 
 ---
 
@@ -43,7 +43,7 @@ Registers a new domain or creates a DNS record under your account.
         "Content-Type": "application/json"
     }
     payload = {
-        "domain": "homelab.eepy.page",
+        "domain": "example.eepy.page",
         "type": "A",
         "values": ["198.51.100.25"]
     }
@@ -62,64 +62,51 @@ Domain registered and DNS record created successfully.
 
 ### 400 Bad Request
 
-The provided domain name is invalid or malformed.
+The provided domain name, record type, or record value is invalid.
 
 ```json
 {
-  "detail": "Invalid record name"
+  "error": "DOMAIN_INVALID_RECORD_TYPE",
+  "message": "Invalid DNS record type MX.",
+  "params": {
+    "type": "MX"
+  }
 }
 ```
 
 ### 401 Unauthorized
 
-The base TLD has not been unlocked or purchased on this account.
-
-```json
-{
-  "detail": "User must purchase TLD worksonmymachine.top before registering this domain"
-}
-```
+The API key is missing or invalid (`INVALID_API_KEY`).
 
 ### 403 Forbidden
 
-The parent subdomain is not owned by your account.
+Missing `register` intent (`API_KEY_MISSING_PERMISSION`), unowned base TLD (`TLD_NOT_OWNED`), or missing parent subdomain (`PARENT_DOMAIN_REQUIRED`).
 
 ```json
 {
-  "detail": "You need to own server.eepy.page before registering dev.server.eepy.page"
-}
-```
-
-### 405 Method Not Allowed
-
-Your account has exceeded its allocated domain quota.
-
-```json
-{
-  "detail": "Domain limit reached for account"
+  "error": "PARENT_DOMAIN_REQUIRED",
+  "message": "You need to own example.eepy.page before registering dev.example.eepy.page.",
+  "params": {
+    "required_domain": "example.eepy.page",
+    "domain": "dev.example.eepy.page"
+  }
 }
 ```
 
 ### 409 Conflict
 
-The domain name is already registered or a conflicting record exists in PowerDNS.
+Your account has reached its domain quota (`DOMAIN_LIMIT_REACHED`), or the domain is already registered (`DOMAIN_ALREADY_EXISTS`), reserved (`DOMAIN_RESERVED`), or unavailable (`DOMAIN_UNAVAILABLE`).
 
 ```json
 {
-  "detail": "Domain is already registered"
+  "error": "DOMAIN_ALREADY_EXISTS",
+  "message": "Domain is already registered.",
+  "params": {
+    "domain": "example.eepy.page"
+  }
 }
 ```
 
-### 412 Precondition Failed
+### 503 Service Unavailable
 
-The DNS record type is invalid.
-
-```json
-{
-  "detail": "Invalid type MX"
-}
-```
-
-### 460 Invalid Key / 462 Missing Permission
-
-Key is invalid or lacks the `register` intent.
+Upstream DNS service error (`DNS_SERVICE_ERROR`).

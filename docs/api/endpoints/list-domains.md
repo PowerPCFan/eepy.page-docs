@@ -66,19 +66,19 @@ Returns an array of domain records registered by the user.
 ```json
 [
   {
-    "name": "alpha.eepy.page",
+    "name": "example.eepy.page",
     "type": "A",
     "ip": ["192.0.2.1"],
     "registered": 1730592000
   },
   {
-    "name": "beta.eepy.page",
+    "name": "testing.eepy.page",
     "type": "AAAA",
     "ip": ["2001:db8::1"],
     "registered": 1730592400
   },
   {
-    "name": "canary.eepy.page",
+    "name": "www.eepy.page",
     "type": "CNAME",
     "ip": ["target.example.com"],
     "registered": 1730592800
@@ -95,24 +95,28 @@ Returns an array of domain records registered by the user.
 | `ip`         | array of strings | Values or target hostnames assigned to this record.      |
 | `registered` | integer          | Unix timestamp (seconds) when the domain was registered. |
 
-### 460 Invalid Key
+### 401 Unauthorized
 
-Returned if the API key is missing or invalid.
+Returned if the API key is missing or invalid (`INVALID_API_KEY`).
 
 ```json
 {
-  "message": "Invalid API key",
-  "detail": ["API key not found"]
+  "error": "INVALID_API_KEY",
+  "message": "Invalid API key.",
+  "params": {}
 }
 ```
 
-### 462 Missing Permission
+### 403 Forbidden
 
-Returned if the key lacks the `list` intent.
+Returned if the key lacks the `list` intent (`API_KEY_MISSING_PERMISSION`).
 
 ```json
 {
-  "message": "API key does not have the necessary permissions to perform this action",
-  "detail": ["list"]
+  "error": "API_KEY_MISSING_PERMISSION",
+  "message": "API key does not have the necessary permissions to perform this action.",
+  "params": {
+    "permission": "list"
+  }
 }
 ```
