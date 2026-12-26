@@ -58,5 +58,5 @@ Returns an array of strings representing the enabled intents on the active key.
 ]
 ```
 
-### 460 Invalid Key
-Returned if the API key is missing or invalid.
+### 401 Unauthorized
+Returned if the API key is missing or invalid (`INVALID_API_KEY`).

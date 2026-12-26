@@ -53,7 +53,7 @@ Authorization: Bearer <YOUR_API_KEY_GOES_HERE>
 
 ## Intents
 
-Every API key is assigned one or more intents. If an endpoint is called with an API key that is missing the required intent, the server returns HTTP `462`.
+Every API key is assigned one or more intents. If an endpoint is called with an API key that is missing the required intent, the server returns HTTP `403 Forbidden` with error code `API_KEY_MISSING_PERMISSION`.
 
 | Intent | Capability | Endpoints |
 | :--- | :--- | :--- |
@@ -75,11 +75,14 @@ When issuing an API key, you can scope it to specific subdomains instead of your
 - **Global Scope**: The key can perform its permitted actions on any domain owned by the account.
 - **Restricted Scope**: The key can only modify or delete the specified domains.
 
-If an API key attempts to call [`PATCH /api/domain`](endpoints/modify-domain.md) or [`DELETE /api/domain`](endpoints/delete-domain.md) on a domain outside its scope, the API returns `ApiRangeError` (HTTP `461`):
+If an API key attempts to call [`PATCH /api/domain`](endpoints/modify-domain.md) or [`DELETE /api/domain`](endpoints/delete-domain.md) on a domain outside its scope, the API returns HTTP `403 Forbidden` with `API_KEY_DOMAIN_OUT_OF_SCOPE`:
 
 ```json
 {
-  "message": "API key cannot do operations on requested domain",
-  "detail": ["other.eepy.page"]
+  "error": "API_KEY_DOMAIN_OUT_OF_SCOPE",
+  "message": "API key cannot do operations on requested domain.",
+  "params": {
+    "domain": "example.eepy.page"
+  }
 }
 ```

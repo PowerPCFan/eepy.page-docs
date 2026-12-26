@@ -27,7 +27,7 @@ Deletes a domain or a specific DNS record.
 | `type`    | string | Optional | Specific record type to delete (`A`, `AAAA`, `CNAME`, `TXT`). If omitted, the server looks up the user's active record type automatically. |
 
 !!! warning
-    A domain cannot be deleted if active subdomains exist underneath it. For example, if you have `api.dev.eepy.page`, you must delete `api.dev.eepy.page` before you can delete `dev.eepy.page`.
+    A domain cannot be deleted if active subdomains exist underneath it. For example, if you have `api.example.eepy.page`, you must delete `api.example.eepy.page` before you can delete `example.eepy.page`.
 
 ---
 
@@ -36,7 +36,7 @@ Deletes a domain or a specific DNS record.
 === "curl"
 
     ```bash
-    curl -X DELETE "https://api.eepy.page/api/domain?domain=homelab.eepy.page&type=A" \
+    curl -X DELETE "https://api.eepy.page/api/domain?domain=example.eepy.page&type=A" \
       -H "Authorization: Bearer YOUR_API_KEY"
     ```
 
@@ -46,7 +46,7 @@ Deletes a domain or a specific DNS record.
     import requests
 
     headers = {"Authorization": "Bearer YOUR_API_KEY"}
-    params = {"domain": "homelab.eepy.page", "type": "A"}
+    params = {"domain": "example.eepy.page", "type": "A"}
 
     resp = requests.delete("https://api.eepy.page/api/domain", headers=headers, params=params)
     print(resp.status_code)
@@ -60,47 +60,49 @@ Deletes a domain or a specific DNS record.
 
 Domain deleted successfully.
 
-### 400 Bad Request
+### 401 Unauthorized
 
-Subdomains still exist under this domain. Subdomains must be deleted first.
-
-```json
-{
-  "detail": "Cannot delete domain while subdomains exist (api.homelab.eepy.page). Please delete subdomains first."
-}
-```
+The API key is missing or invalid (`INVALID_API_KEY`).
 
 ### 403 Forbidden
 
-The domain does not exist or your account does not own it.
+The API key lacks the `delete` intent (`API_KEY_MISSING_PERMISSION`), the domain is outside its scope (`API_KEY_DOMAIN_OUT_OF_SCOPE`), or the domain does not exist / is not owned (`DOMAIN_NOT_OWNED`).
 
 ```json
 {
-  "detail": "Domain does not exist, or user does not own it."
+  "error": "API_KEY_DOMAIN_OUT_OF_SCOPE",
+  "message": "API key cannot do operations on requested domain.",
+  "params": {
+    "domain": "example.eepy.page"
+  }
 }
 ```
 
 ### 404 Not Found
 
-Record type could not be automatically determined. Provide the `type` query parameter explicitly.
+Record type could not be automatically determined. Provide the `type` query parameter explicitly (`DOMAIN_TYPE_REQUIRED`).
 
 ```json
 {
-  "detail": "Domain type could not be fetched. Please specify it manually with the `type` query param"
+  "error": "DOMAIN_TYPE_REQUIRED",
+  "message": "Domain type could not be fetched. Please specify it manually with the `type` query param.",
+  "params": {
+    "domain": "example.eepy.page"
+  }
 }
 ```
 
-### 461 Range Error
+### 409 Conflict
 
-The API key is restricted and does not have permission to delete this domain.
+Subdomains still exist under this domain. Subdomains must be deleted first (`DOMAIN_HAS_SUBDOMAINS`).
 
 ```json
 {
-  "message": "API key cannot do operations on requested domain",
-  "detail": ["homelab.eepy.page"]
+  "error": "DOMAIN_HAS_SUBDOMAINS",
+  "message": "Cannot delete domain while subdomains exist (api.example.eepy.page). Please delete subdomains first.",
+  "params": {
+    "domain": "example.eepy.page",
+    "subdomains": ["api.example.eepy.page"]
+  }
 }
 ```
-
-### 462 Missing Permission
-
-The API key lacks the `delete` intent.

@@ -83,16 +83,22 @@ Returns the user's profile metadata.
 | `referred-people` | integer or null  | Number of referrals credited to this account.                         |
 | `owned-tlds`      | array of strings | List of parent TLDs under which this account can register subdomains. |
 
+### 401 Unauthorized
+
+Returned if the API key is missing or invalid (`INVALID_API_KEY`).
+
+### 403 Forbidden
+
+The API key lacks the `userdetails` intent (`API_KEY_MISSING_PERMISSION`).
+
 ### 404 Not Found
 
-User account could not be found.
+User account could not be found (`USER_NOT_FOUND`).
 
 ```json
 {
-  "detail": "Could not find user"
+  "error": "USER_NOT_FOUND",
+  "message": "Could not find user.",
+  "params": {}
 }
 ```
-
-### 462 Missing Permission
-
-The API key lacks the `userdetails` intent.
